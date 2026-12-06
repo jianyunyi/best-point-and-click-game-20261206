@@ -1,0 +1,4 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: #171a24; }
+body { min-height: 100dvh; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+#game-canvas { display: block; width: min(100vw, 177.7778dvh); max-width: 100%; height: auto; aspect-ratio: 16 / 9; cursor: none; touch-action: none; box-shadow: 0 0 80px #1b2339; }

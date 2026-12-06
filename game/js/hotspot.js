@@ -1,0 +1,38 @@
+// Scene objects share hit testing, standing marks and an amber interaction cue.
+class Hotspot {
+  constructor(options) { Object.assign(this, { enabled: true, radius: 0 }, options); }
+  contains(x, y) {
+    return this.enabled && x >= this.x && x <= this.x + this.w && y >= this.y && y <= this.y + this.h;
+  }
+  draw(ctx, time, hovered, showLabel) {
+    if (!this.enabled) return;
+    const [x, y] = this.pin;
+    const pulse = 0.08 + (Math.sin(time * 1.6) + 1) * 0.035;
+    ctx.save();
+    ctx.strokeStyle = PALETTE.amber;
+    ctx.fillStyle = PALETTE.amber;
+    ctx.globalAlpha = hovered ? 0.4 : pulse;
+    ctx.lineWidth = hovered ? 2 : 1;
+    if (hovered) {
+      ctx.beginPath(); ctx.roundRect(this.x, this.y, this.w, this.h, 14); ctx.stroke();
+    }
+    ctx.globalAlpha = hovered || showLabel ? 0.95 : 0.5;
+    ctx.translate(x, y); ctx.rotate(Math.PI / 4);
+    ctx.fillRect(-3, -3, 6, 6); ctx.strokeRect(-6, -6, 12, 12);
+    ctx.restore();
+    if (showLabel) this.drawLabel(ctx);
+  }
+  drawLabel(ctx) {
+    const [x, y] = this.labelAt || this.pin;
+    ctx.save();
+    ctx.font = '15px Georgia, serif';
+    const width = ctx.measureText(this.label).width + 34;
+    ctx.fillStyle = 'rgba(23,26,36,.94)';
+    ctx.strokeStyle = 'rgba(217,143,78,.62)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.roundRect(x - width / 2, y - 15, width, 31, 3); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = PALETTE.light;
+    ctx.textAlign = 'center'; ctx.fillText(this.label, x, y + 5);
+    ctx.restore();
+  }
+}
