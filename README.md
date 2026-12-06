@@ -13,6 +13,8 @@ An original, mouse-driven adventure in two hand-drawn procedural rooms. Four
 connected puzzles, a growing conversation, and a widow who remembers how you
 treated her. All artwork is drawn by the game; it needs no assets or network.
 
+Built for the make.fun bounty [Make the best point and click game](https://make.fun/bounty/best-point-and-click-game-20261206-2000).
+
 ## Play
 
 Run `node serve.ts`, then open <http://localhost:8080>.
