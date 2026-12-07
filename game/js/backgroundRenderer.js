@@ -192,13 +192,13 @@ class BackgroundRenderer {
   }
   drawHeart(ctx,time,state) {
     const warm=state.oiled||state.lampLit,pulse=.5+Math.sin(time*1.7)*.5;
-    const glow=ctx.createRadialGradient(650,330,warm?12:0,650,330,warm?190:60);glow.addColorStop(0,warm?'rgba(217,143,78,.24)':'rgba(217,143,78,.25)');glow.addColorStop(1,'rgba(217,143,78,0)');ctx.fillStyle=glow;ctx.fillRect(445,125,410,410);
+    const glow=ctx.createRadialGradient(650,330,warm?12:0,650,330,warm?190:75);glow.addColorStop(0,warm?'rgba(217,143,78,.24)':'rgba(217,143,78,.35)');glow.addColorStop(1,'rgba(217,143,78,0)');ctx.fillStyle=glow;ctx.fillRect(445,125,410,410);
     ctx.save();ctx.translate(650,330);if(state.lampLit)ctx.rotate(time*.35);
     ctx.strokeStyle=warm?PALETTE.amber:PALETTE.brass;ctx.lineWidth=warm?3:2;ctx.shadowColor=PALETTE.amber;ctx.shadowBlur=warm?8+pulse*4:0;
     ctx.beginPath();for(let i=0;i<450;i++){const a=i*.055,r=5+i*.132;const x=Math.cos(a)*r,y=Math.sin(a)*r;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.stroke();
     // One broken strand: the visibly interrupted mechanism.
     if(!warm){ctx.strokeStyle=PALETTE.dusk;ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(31,-40);ctx.lineTo(47,-29);ctx.stroke();ctx.strokeStyle=PALETTE.amber;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(31,-39);ctx.lineTo(35,-34);ctx.moveTo(42,-32);ctx.lineTo(47,-30);ctx.stroke();}
-    ctx.shadowBlur=0;ctx.fillStyle=PALETTE.ink;ctx.strokeStyle=warm?PALETTE.light:PALETTE.brass;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,12,0,7);ctx.fill();ctx.stroke();ctx.restore();
+    ctx.shadowBlur=0;ctx.fillStyle=PALETTE.ink;ctx.strokeStyle=warm?PALETTE.light:PALETTE.brass;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,12,0,7);ctx.fill();ctx.stroke();if(!warm){ctx.fillStyle='rgba(244,217,160,.85)';ctx.beginPath();ctx.arc(0,0,5,0,7);ctx.fill();}ctx.restore();
     ctx.fillStyle=state.unsealed?PALETTE.ink:PALETTE.brass;ctx.strokeStyle=state.unsealed?PALETTE.amber:PALETTE.ink;ctx.lineWidth=1;ctx.beginPath();ctx.arc(675,467,8,0,7);ctx.fill();ctx.stroke();
   }
   drawHatch(ctx) {

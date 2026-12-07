@@ -21,6 +21,10 @@ function debugSetState(name) {
     if (name === 'screenshot2') {
       g.memory.askedWhySealed = true;
       g.dialogue.open = true; g.dialogue.choice = true;
+      // The choice panel (x:35-555, y:87-296) covers the above-chair label
+      // anchor, so drop this shot's chair label below the chair instead.
+      const widow = g.scene.hotspots.find(h => h.id === 'hotspot_widow');
+      if (widow) widow.labelAt = [200, 488];
       g.say('AGATHA', 'Because if it’s fixed, it doesn’t need me anymore. It just needs the key. And I don’t… I don’t have anywhere else to remain.');
     } else {
       g.memory.wasKindInDialogue = true;
