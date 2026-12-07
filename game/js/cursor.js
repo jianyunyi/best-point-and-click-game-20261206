@@ -59,11 +59,12 @@ class Cursor {
       ctx.moveTo(x + 3, y - 3); ctx.lineTo(x - 3, y + 3); ctx.stroke();
     }
     if (label) {
-      ctx.shadowBlur = 0; ctx.font = '15px Georgia, serif';
-      const width = ctx.measureText(label).width + 20;
+      ctx.shadowBlur = 0; ctx.font = 'bold 15px Georgia, serif';
+      const width = ctx.measureText(label).width + 28;
       const tx = Math.min(x + 23, 1260 - width), ty = Math.min(y + 5, 648);
-      ctx.fillStyle = PALETTE.ink; ctx.beginPath(); ctx.roundRect(tx, ty - 20, width, 29, 4); ctx.fill();
-      ctx.fillStyle = PALETTE.light; ctx.fillText(label, tx + 10, ty);
+      ctx.fillStyle = 'rgba(23,26,36,.92)'; ctx.strokeStyle = PALETTE.amber; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect(tx, ty - 20, width, 31, 4); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = PALETTE.light; ctx.textBaseline = 'middle'; ctx.fillText(label, tx + 14, ty - 4.5);
     }
     ctx.restore();
   }

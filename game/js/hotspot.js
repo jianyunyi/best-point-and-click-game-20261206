@@ -16,23 +16,25 @@ class Hotspot {
     if (hovered) {
       ctx.beginPath(); ctx.roundRect(this.x, this.y, this.w, this.h, 14); ctx.stroke();
     }
-    ctx.globalAlpha = hovered || showLabel ? 0.95 : 0.5;
+    ctx.globalAlpha = 1;
     ctx.translate(x, y); ctx.rotate(Math.PI / 4);
-    ctx.fillRect(-3, -3, 6, 6); ctx.strokeRect(-6, -6, 12, 12);
+    ctx.fillRect(-5, -5, 10, 10);
+    ctx.strokeStyle = PALETTE.light; ctx.lineWidth = 1;
+    ctx.strokeRect(-1.5, -1.5, 3, 3);
     ctx.restore();
     if (showLabel) this.drawLabel(ctx);
   }
   drawLabel(ctx) {
     const [x, y] = this.labelAt || this.pin;
     ctx.save();
-    ctx.font = '15px Georgia, serif';
-    const width = ctx.measureText(this.label).width + 34;
-    ctx.fillStyle = 'rgba(23,26,36,.94)';
-    ctx.strokeStyle = 'rgba(217,143,78,.62)';
+    ctx.font = 'bold 15px Georgia, serif';
+    const width = ctx.measureText(this.label).width + 28;
+    ctx.fillStyle = 'rgba(23,26,36,.92)';
+    ctx.strokeStyle = PALETTE.amber;
     ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.roundRect(x - width / 2, y - 15, width, 31, 3); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(x - width / 2, y - 15.5, width, 31, 4); ctx.fill(); ctx.stroke();
     ctx.fillStyle = PALETTE.light;
-    ctx.textAlign = 'center'; ctx.fillText(this.label, x, y + 5);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(this.label, x, y);
     ctx.restore();
   }
 }
