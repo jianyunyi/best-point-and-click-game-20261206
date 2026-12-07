@@ -14,12 +14,12 @@ class Game {
   reset() {
     this.memory = createMemory();
     this.puzzles = new Puzzles(this);
-    this.player = new Player(640, 535);
+    this.endingShot = false; this.puzzles.endingShot = false;
+    this.player = new Player(520, 520);
     this.inventory = new Inventory(this);
     this.inventory.add('wrench');
     this.dialogue = new Dialogue(this);
     this.scene = this.scenes.lamp;
-    this.scenes.lamp.hotspots[1].labelAt = [265, 254];
     this.bookOpen = false; this.deskOpen = false;
     this.showLabels = false; this.ended = false; this.winTime = 0;
     this.cursor.hover = null;
@@ -36,7 +36,7 @@ class Game {
   openDesk() { this.deskOpen = true; this.bookOpen = false; this.dialogue.close(); }
   changeScene(id) {
     this.closeOverlays(); this.scene = this.scenes[id];
-    this.player = new Player(id === 'loft' ? 370 : 810, 539);
+    this.player = id === 'loft' ? new Player(370, 539) : new Player(520, 520);
     this.cursor.hover = null;
     this.say(id === 'loft' ? 'PELL' : 'AGATHA', id === 'loft'
       ? 'The Gear Loft. The shaft runs straight to the lamp above. There’s something loose beneath the dust.'
@@ -163,12 +163,12 @@ class Game {
   }
   renderEnding(ctx) {
     ctx.save();
-    ctx.fillStyle = 'rgba(23,26,36,.93)'; ctx.strokeStyle = PALETTE.brass;
-    ctx.beginPath(); ctx.roundRect(395, 92, 544, 103, 3); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = PALETTE.light; ctx.font = '31px Georgia, serif'; ctx.textAlign = 'center'; ctx.fillText('The light turns again.', 667, 132);
-    ctx.fillStyle = PALETTE.paper; ctx.font = '15px Georgia, serif';
-    ctx.fillText(this.memory.wasKindInDialogue ? 'And someone still wants it lit.' : 'A promise kept, if not quite understood.', 667, 166);
-    ctx.fillStyle = PALETTE.ink; ctx.strokeStyle = PALETTE.brass;
+    ctx.fillStyle = 'rgba(23,26,36,.92)'; ctx.strokeStyle = PALETTE.amber; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(330, 96, 620, 100, 3); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = PALETTE.light; ctx.font = '44px Georgia, serif'; ctx.textAlign = 'center'; ctx.fillText('The light turns again.', 640, 143);
+    ctx.fillStyle = PALETTE.paper; ctx.font = '18px Georgia, serif';
+    ctx.fillText(this.memory.wasKindInDialogue ? 'And someone still wants it lit.' : 'A promise kept, if not quite understood.', 640, 176);
+    ctx.fillStyle = PALETTE.ink; ctx.strokeStyle = PALETTE.brass; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.roundRect(1047, 94, 188, 39, 3); ctx.fill(); ctx.stroke();
     ctx.fillStyle = PALETTE.paper; ctx.font = '15px Georgia, serif'; ctx.fillText('Play again  ↻', 1141, 119);
     ctx.restore();
@@ -182,7 +182,7 @@ class Game {
     if (this.bookOpen) this.renderBook(ctx);
     if (this.deskOpen) this.renderDesk(ctx);
     if (this.dialogue.open) this.dialogue.render(ctx, this.time);
-    this.textbox.render(ctx);
+    this.textbox.render(ctx, this.dialogue.choice);
     this.inventory.render(ctx, this.time);
     this.cursor.render(ctx, this.time);
   }

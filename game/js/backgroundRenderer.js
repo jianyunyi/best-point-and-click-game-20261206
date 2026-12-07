@@ -99,10 +99,9 @@ class BackgroundRenderer {
       ctx.fillStyle=PALETTE.ink;ctx.strokeStyle=PALETTE.brass;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(848,478);ctx.lineTo(982,478);ctx.lineTo(1033,527);ctx.lineTo(870,529);ctx.closePath();ctx.fill();ctx.stroke();
       ctx.beginPath();ctx.moveTo(860,484);ctx.lineTo(976,484);ctx.lineTo(1016,521);ctx.lineTo(879,522);ctx.closePath();ctx.stroke();ctx.strokeStyle=PALETTE.amber;ctx.beginPath();ctx.moveTo(882,522);ctx.lineTo(1014,521);ctx.stroke();
       ctx.fillStyle=PALETTE.brass;ctx.beginPath();ctx.ellipse(938,500,9,3,.15,0,7);ctx.fill();
-      // The vertical counterweight casing and maintenance inscription.
+      // The vertical counterweight casing.
       ctx.fillStyle=PALETTE.ink;ctx.fillRect(1090,104,31,400);ctx.strokeStyle=PALETTE.brass;ctx.strokeRect(1090,104,31,400);
       for(let y=105;y<490;y+=18){ctx.strokeStyle=PALETTE.steel;ctx.beginPath();ctx.moveTo(1096,y);ctx.lineTo(1114,y+10);ctx.stroke();}
-      ctx.save();ctx.translate(1181,360);ctx.rotate(-Math.PI/2);ctx.fillStyle=PALETTE.brass;ctx.font='11px Georgia';ctx.letterSpacing='4px';ctx.fillText('RELL  ·  BRINDLEMERE  ·  1886',0,0);ctx.restore();
       return;
     }
     // Agatha's chair: a high curved back, deep seat and brass-tipped rockers.
@@ -136,7 +135,6 @@ class BackgroundRenderer {
       ctx.fillStyle=PALETTE.ink;ctx.strokeStyle=PALETTE.brass;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(693,400);ctx.lineTo(750,400);ctx.lineTo(769,536);ctx.lineTo(674,536);ctx.closePath();ctx.fill();ctx.stroke();
       this.gear(ctx,720,300,100,28,0,PALETTE.brass);
       ctx.beginPath();ctx.arc(720,300,71,0,7);ctx.fillStyle=PALETTE.dusk;ctx.fill();ctx.strokeStyle=PALETTE.brass;ctx.lineWidth=2;ctx.stroke();
-      ctx.font='10px Georgia';ctx.fillStyle=PALETTE.brass;ctx.textAlign='center';ctx.fillText('T. RELL',720,264);ctx.fillText('WIND · TO REMAIN',720,341);ctx.textAlign='left';
       ctx.beginPath();ctx.arc(720,300,28,0,7);ctx.fillStyle=PALETTE.ink;ctx.fill();ctx.strokeStyle=PALETTE.amber;ctx.lineWidth=1.5;ctx.stroke();
       ctx.beginPath();ctx.moveTo(706,291);ctx.lineTo(728,291);ctx.lineTo(736,300);ctx.lineTo(728,309);ctx.lineTo(706,309);ctx.closePath();ctx.fillStyle=PALETTE.brass;ctx.fill();ctx.fillStyle=PALETTE.ink;ctx.fillRect(711,296,17,8);
       return;
@@ -151,7 +149,7 @@ class BackgroundRenderer {
     ctx.beginPath();ctx.arc(650,330,106,0,7);ctx.fillStyle=PALETTE.dusk;ctx.fill();ctx.strokeStyle=PALETTE.brass;ctx.lineWidth=2;ctx.stroke();
     ctx.beginPath();ctx.arc(650,330,116,0,7);ctx.strokeStyle='rgba(244,217,160,.5)';ctx.lineWidth=1;ctx.stroke();
     for(let i=0;i<60;i++){const a=i*Math.PI/30;ctx.strokeStyle=i%5===0?PALETTE.brass:PALETTE.steel;ctx.beginPath();ctx.moveTo(650+Math.cos(a)*108,330+Math.sin(a)*108);ctx.lineTo(650+Math.cos(a)*(i%5===0?99:104),330+Math.sin(a)*(i%5===0?99:104));ctx.stroke();}
-    ctx.fillStyle=PALETTE.brass;ctx.font='9px Georgia';ctx.textAlign='center';ctx.fillText('BRINDLEMERE',650,247);ctx.fillText('KEEP THE LIGHT',650,419);ctx.textAlign='left';
+    ctx.fillStyle=PALETTE.brass;ctx.font='9px Georgia';ctx.textAlign='center';ctx.fillText('BRINDLEMERE',650,247);ctx.textAlign='left';
     ctx.strokeStyle=PALETTE.brass;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(557,303);ctx.lineTo(744,354);ctx.moveTo(576,392);ctx.lineTo(721,264);ctx.stroke();
     ctx.fillStyle=PALETTE.ink;ctx.beginPath();ctx.arc(650,330,70,0,7);ctx.fill();
     for(const a of [0,Math.PI/2,Math.PI,Math.PI*1.5]){ctx.fillStyle=PALETTE.brass;ctx.beginPath();ctx.arc(650+Math.cos(a)*122,330+Math.sin(a)*122,3,0,7);ctx.fill();}
@@ -172,22 +170,29 @@ class BackgroundRenderer {
     ctx.fillStyle=PALETTE.brass;ctx.font='10px Georgia';ctx.letterSpacing='2px';ctx.fillText(loft?'IV · THE GEAR LOFT':'I · THE LAMP ROOM',32,548);ctx.letterSpacing='0px';
   }
   render(ctx, sceneId, time, state = {}) {
-    const loft=sceneId==='loft',layers=this.layers[loft?'loft':'lamp'];
+    const loft=sceneId==='loft',endingShot=loft&&state.endingShot,layers=this.layers[loft?'loft':'lamp'];
     ctx.drawImage(layers[0],0,0);
     ctx.save();this.windowPath(ctx,loft);ctx.clip();
     for(let i=0;i<5;i++){const x=320+((i*143+time*5)%700),y=160+i*31;const cloud=ctx.createRadialGradient(x,y,2,x,y,145);cloud.addColorStop(0,'rgba(74,91,122,.15)');cloud.addColorStop(1,'rgba(74,91,122,0)');ctx.fillStyle=cloud;ctx.fillRect(x-145,y-145,290,290);}
     ctx.restore();
-    ctx.drawImage(layers[1],0,0);ctx.drawImage(layers[2],0,0);ctx.drawImage(layers[3],0,0);
-    if(!loft)this.drawHeart(ctx,time,state);
-    else if(state.lampLit){this.gear(ctx,556,130,59,16,time*.24,PALETTE.brass);this.gear(ctx,874,432,63,18,-time*.22,PALETTE.brass);}
+    ctx.drawImage(layers[1],0,0);ctx.drawImage(layers[2],0,0);
+    if(endingShot)this.drawEndingMechanism(ctx,time);
+    else {
+      ctx.drawImage(layers[3],0,0);
+      if(!loft)this.drawHeart(ctx,time,state);
+      else if(state.lampLit){this.gear(ctx,556,130,59,16,time*.24,PALETTE.brass);this.gear(ctx,874,432,63,18,-time*.22,PALETTE.brass);}
+    }
     if(!loft && state.unsealed)this.drawHatch(ctx);
-    if(loft && state.lampLit)this.drawInsertedWatch(ctx,time);
-    if(state.lampLit)this.drawLight(ctx,time,loft);
+    if(endingShot&&state.lampLit){this.drawEndingBeam(ctx);this.drawInsertedWatch(ctx,time,true);}
+    else {
+      if(loft && state.lampLit)this.drawInsertedWatch(ctx,time);
+      if(state.lampLit)this.drawLight(ctx,time,loft);
+    }
     ctx.drawImage(layers[4],0,0);
   }
   drawHeart(ctx,time,state) {
     const warm=state.oiled||state.lampLit,pulse=.5+Math.sin(time*1.7)*.5;
-    const glow=ctx.createRadialGradient(650,330,12,650,330,warm?190:125);glow.addColorStop(0,warm?'rgba(217,143,78,.24)':'rgba(217,143,78,.07)');glow.addColorStop(1,'rgba(217,143,78,0)');ctx.fillStyle=glow;ctx.fillRect(445,125,410,410);
+    const glow=ctx.createRadialGradient(650,330,warm?12:0,650,330,warm?190:60);glow.addColorStop(0,warm?'rgba(217,143,78,.24)':'rgba(217,143,78,.25)');glow.addColorStop(1,'rgba(217,143,78,0)');ctx.fillStyle=glow;ctx.fillRect(445,125,410,410);
     ctx.save();ctx.translate(650,330);if(state.lampLit)ctx.rotate(time*.35);
     ctx.strokeStyle=warm?PALETTE.amber:PALETTE.brass;ctx.lineWidth=warm?3:2;ctx.shadowColor=PALETTE.amber;ctx.shadowBlur=warm?8+pulse*4:0;
     ctx.beginPath();for(let i=0;i<450;i++){const a=i*.055,r=5+i*.132;const x=Math.cos(a)*r,y=Math.sin(a)*r;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.stroke();
@@ -204,12 +209,18 @@ class BackgroundRenderer {
     ctx.beginPath();ctx.moveTo(804,507);ctx.lineTo(812,544);ctx.moveTo(828,505);ctx.lineTo(838,541);ctx.stroke();
     for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(807+i*2,516+i*10);ctx.lineTo(831+i*2,514+i*10);ctx.stroke();}ctx.restore();
   }
-  drawInsertedWatch(ctx,time) {
+  drawInsertedWatch(ctx,time,endingShot=false) {
     ctx.save();ctx.translate(720,300);
-    const halo=ctx.createRadialGradient(0,0,15,0,0,72);halo.addColorStop(0,'rgba(217,143,78,.29)');halo.addColorStop(1,'rgba(217,143,78,0)');ctx.fillStyle=halo;ctx.fillRect(-72,-72,144,144);
+    const radius=endingShot?73:72;
+    const halo=ctx.createRadialGradient(0,0,15,0,0,radius);halo.addColorStop(0,endingShot?'rgba(217,143,78,.5)':'rgba(217,143,78,.29)');halo.addColorStop(1,'rgba(217,143,78,0)');ctx.fillStyle=halo;ctx.fillRect(-radius,-radius,radius*2,radius*2);
+    if(endingShot){
+      ctx.strokeStyle='rgba(217,143,78,.5)';ctx.lineWidth=4;ctx.shadowColor=PALETTE.amber;ctx.shadowBlur=12;
+      ctx.beginPath();ctx.arc(0,0,73,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0;
+      ctx.scale(55/33,55/33);
+    }
     ctx.strokeStyle=PALETTE.brass;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(27,-23);ctx.bezierCurveTo(54,-36,51,5,42,14);ctx.bezierCurveTo(34,25,56,28,50,36);ctx.stroke();
     ctx.fillStyle=PALETTE.brass;ctx.fillRect(-5,-39,10,10);ctx.strokeStyle=PALETTE.light;ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(0,-42,7,5,0,0,7);ctx.stroke();
-    ctx.beginPath();ctx.arc(0,0,33,0,7);ctx.fillStyle=PALETTE.brass;ctx.fill();ctx.strokeStyle=PALETTE.light;ctx.lineWidth=1.5;ctx.stroke();
+    ctx.beginPath();ctx.arc(0,0,33,0,7);ctx.fillStyle=PALETTE.brass;ctx.fill();ctx.strokeStyle=PALETTE.light;ctx.lineWidth=endingShot?2/(55/33):1.5;ctx.stroke();
     const face=ctx.createRadialGradient(-10,-9,0,0,0,29);face.addColorStop(0,PALETTE.paper);face.addColorStop(1,PALETTE.light);ctx.beginPath();ctx.arc(0,0,28,0,7);ctx.fillStyle=face;ctx.fill();
     ctx.strokeStyle=PALETTE.brass;ctx.lineWidth=1;
     for(let i=0;i<12;i++){const a=i*Math.PI/6;ctx.beginPath();ctx.moveTo(Math.sin(a)*23,-Math.cos(a)*23);ctx.lineTo(Math.sin(a)*26,-Math.cos(a)*26);ctx.stroke();}
@@ -217,6 +228,36 @@ class BackgroundRenderer {
     const minute=47*Math.PI/30-Math.PI/2+Math.sin(time*.45)*.06;
     ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(minute)*20,Math.sin(minute)*20);ctx.moveTo(0,0);ctx.lineTo(-2,-14);ctx.stroke();
     ctx.fillStyle=PALETTE.ink;ctx.beginPath();ctx.arc(0,0,2.5,0,7);ctx.fill();ctx.restore();
+  }
+  endingBeamPath(ctx,spread=1) {
+    ctx.beginPath();ctx.moveTo(720,300);
+    ctx.lineTo(1280,120-130*spread);ctx.lineTo(1280,120+130*spread);ctx.closePath();
+  }
+  drawEndingMechanism(ctx,time) {
+    const paint=()=>{
+      ctx.drawImage(this.layers.loft[3],0,0);
+      this.gear(ctx,556,130,59,16,time*.24,PALETTE.brass);
+      this.gear(ctx,874,432,63,18,-time*.22,PALETTE.brass);
+    };
+    // Split the same machinery at the light boundary, retaining fine teeth and spokes.
+    ctx.save();ctx.filter='brightness(85%)';paint();ctx.restore();
+    ctx.save();this.endingBeamPath(ctx);ctx.clip();ctx.filter='brightness(135%)';paint();ctx.restore();
+  }
+  drawEndingBeam(ctx) {
+    ctx.save();
+    // Nested, non-overlapping wedges soften the edge without washing the whole shaft.
+    const bands=32;
+    for(let i=0;i<bands;i++){
+      const outer=1-i/bands,inner=1-(i+1)/bands;
+      const edge=i/(bands-1),alpha=.15+.4*Math.sin(edge*Math.PI/2);
+      const mix=Math.sin(edge*Math.PI/2);
+      const red=Math.round(217+(244-217)*mix),green=Math.round(143+(217-143)*mix),blue=Math.round(78+(160-78)*mix);
+      ctx.fillStyle=`rgba(${red},${green},${blue},${alpha})`;
+      this.endingBeamPath(ctx,outer);
+      ctx.moveTo(720,300);ctx.lineTo(1280,120-130*inner);ctx.lineTo(1280,120+130*inner);ctx.closePath();
+      ctx.fill('evenodd');
+    }
+    ctx.restore();
   }
   drawLight(ctx,time,loft) {
     ctx.save();const x=loft?720:650,y=loft?242:180;

@@ -1,6 +1,6 @@
 // Pell walks toward the most recent intention; its callback belongs to that click.
 class Player {
-  constructor(x = 640, y = 535) {
+  constructor(x = 520, y = 520) {
     this.x = x; this.y = y; this.facing = 1; this.walking = false;
     this.pendingAction = null; this.target = {x, y}; this.step = 0;
   }
@@ -38,17 +38,21 @@ class Player {
     // A broken rim of light separates the dark coat from the dark machinery.
     ctx.strokeStyle='rgba(244,217,160,.58)'; ctx.lineWidth=1.3; ctx.beginPath();
     ctx.moveTo(-14,-101); ctx.quadraticCurveTo(-24,-90,-22,-65); ctx.lineTo(-31,-30); ctx.quadraticCurveTo(-14,-25,0,-26); ctx.stroke();
-    ctx.strokeStyle='rgba(74,91,122,.9)'; ctx.beginPath(); ctx.moveTo(12,-98); ctx.lineTo(13,-80); ctx.lineTo(24,-29); ctx.stroke();
     ctx.strokeStyle=PALETTE.brass;
     ctx.beginPath(); ctx.moveTo(-14,-100); ctx.lineTo(-5,-81); ctx.lineTo(-17,-66); ctx.moveTo(12,-98); ctx.lineTo(8,-87); ctx.lineTo(17,-50); ctx.stroke();
     ctx.strokeStyle = PALETTE.ink; ctx.lineWidth = 12;
     ctx.beginPath(); ctx.moveTo(-14,-88); ctx.lineTo(-26,-59); ctx.lineTo(-17,-47); ctx.moveTo(12,-88); ctx.lineTo(21,-64); ctx.lineTo(25,-52); ctx.stroke();
+    // The lamp-facing coat edge keeps its warm rim even while the lamp is cold.
+    ctx.strokeStyle = PALETTE.amber; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(12,-98); ctx.lineTo(13,-80); ctx.lineTo(24,-29); ctx.stroke();
     ctx.fillStyle = PALETTE.ink; ctx.beginPath(); ctx.ellipse(0,-112,12,17,-.1,0,7); ctx.fill();
     ctx.beginPath(); ctx.moveTo(6,-116); ctx.lineTo(18,-109); ctx.lineTo(10,-106); ctx.fill();
     ctx.strokeStyle='rgba(139,115,85,.6)'; ctx.lineWidth=1; ctx.beginPath();ctx.moveTo(18,-109);ctx.lineTo(10,-106);ctx.lineTo(10,-101);ctx.stroke();
     ctx.beginPath(); ctx.ellipse(-1,-125,16,7,-.09,Math.PI,Math.PI*2); ctx.lineTo(21,-124); ctx.lineTo(11,-119); ctx.lineTo(-17,-120); ctx.closePath(); ctx.fill();
     ctx.strokeStyle=PALETTE.brass; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(-15,-123); ctx.lineTo(19,-124); ctx.stroke();
+    ctx.strokeStyle=PALETTE.amber; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(0,-123.5); ctx.lineTo(21,-124); ctx.lineTo(11,-119); ctx.stroke();
     ctx.strokeStyle=PALETTE.steel; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(12,-58); ctx.lineTo(17,-38); ctx.moveTo(12,-58); ctx.lineTo(6,-63); ctx.lineTo(7,-69); ctx.moveTo(12,-58); ctx.lineTo(16,-65); ctx.lineTo(13,-71); ctx.stroke();
+    ctx.strokeStyle=PALETTE.light; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(13,-55); ctx.lineTo(17,-39); ctx.moveTo(16,-65); ctx.lineTo(13,-71); ctx.stroke();
     ctx.restore();
   }
 }
