@@ -83,6 +83,14 @@ class BackgroundRenderer {
     for(let i=-8;i<17;i++){ctx.beginPath();ctx.moveTo(650+(i-5)*31,450);ctx.lineTo(650+(i-5)*178,586);ctx.stroke();}
     for(const y of [460,482,518,570]){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(1280,y);ctx.stroke();}
     for(let i=0;i<190;i++){const x=this.random()*1280,y=457+this.random()*118;ctx.strokeStyle='rgba(139,115,85,.10)';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+6+this.random()*44,y+1);ctx.stroke();}
+    if(!loft){
+      // Low, reflected amber light leaves the floor's perspective grain visible.
+      for(const [x,y,w,h,alpha] of [[640,560,300,60,.10],[210,540,160,40,.08]]){
+        ctx.save();ctx.translate(x,y);ctx.scale(w/2,h/2);
+        const pool=ctx.createRadialGradient(0,0,0,0,0,1);pool.addColorStop(0,`rgba(217,143,78,${alpha})`);pool.addColorStop(1,'rgba(217,143,78,0)');
+        ctx.fillStyle=pool;ctx.fillRect(-1,-1,2,2);ctx.restore();
+      }
+    }
     ctx.fillStyle='rgba(23,26,36,.35)';ctx.fillRect(0,443,1280,9);
   }
   windowPathAppend(ctx,loft) {
@@ -121,8 +129,9 @@ class BackgroundRenderer {
     ctx.strokeStyle=PALETTE.amber;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(1060,478);ctx.lineTo(1090,476);ctx.stroke();
     ctx.fillStyle=PALETTE.brass;ctx.beginPath();ctx.arc(1075,487,2,0,7);ctx.fill();
     // A small closed ledger, loose scraps and the cold cup.
-    ctx.save();ctx.translate(1008,437);ctx.rotate(-.09);ctx.fillStyle=PALETTE.paper;ctx.globalAlpha=.7;ctx.fillRect(-26,-8,55,20);ctx.globalAlpha=1;ctx.fillStyle=PALETTE.ink;ctx.fillRect(-30,-12,55,20);ctx.strokeStyle=PALETTE.brass;ctx.strokeRect(-30,-12,55,20);ctx.beginPath();ctx.moveTo(-24,-12);ctx.lineTo(-24,8);ctx.stroke();ctx.fillStyle=PALETTE.brass;ctx.font='7px Georgia';ctx.fillText('KEEPER',-16,-1);ctx.restore();
+    ctx.save();ctx.translate(1008,437);ctx.rotate(-.09);ctx.fillStyle=PALETTE.paper;ctx.globalAlpha=.7;ctx.fillRect(-26,-8,55,20);ctx.globalAlpha=1;ctx.fillStyle=PALETTE.ink;ctx.fillRect(-30,-12,55,20);ctx.strokeStyle=PALETTE.brass;ctx.strokeRect(-30,-12,55,20);ctx.beginPath();ctx.moveTo(-24,-12);ctx.lineTo(-24,8);ctx.stroke();ctx.fillStyle=PALETTE.brass;ctx.font='7px Georgia';ctx.fillText('KEEPER',-16,-1);ctx.fillStyle=PALETTE.light;ctx.globalAlpha=.9;ctx.fillRect(19,-12,6,3);ctx.restore();
     ctx.fillStyle=PALETTE.steel;ctx.beginPath();ctx.ellipse(1118,434,25,5,0,0,7);ctx.fill();ctx.fillStyle=PALETTE.dusk;ctx.strokeStyle=PALETTE.brass;ctx.beginPath();ctx.moveTo(1104,412);ctx.lineTo(1108,430);ctx.quadraticCurveTo(1120,438,1131,429);ctx.lineTo(1134,411);ctx.closePath();ctx.fill();ctx.stroke();ctx.beginPath();ctx.ellipse(1119,412,15,4,0,0,7);ctx.fill();ctx.stroke();ctx.beginPath();ctx.arc(1136,418,6,-1.5,1.5);ctx.stroke();
+    ctx.strokeStyle=PALETTE.amber;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(1119,412,15,4,0,0,7);ctx.stroke();
     ctx.strokeStyle=PALETTE.brass;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(955,420);ctx.lineTo(958,397);ctx.lineTo(969,381);ctx.stroke();
     ctx.fillStyle=PALETTE.ink;ctx.beginPath();ctx.moveTo(941,399);ctx.lineTo(973,398);ctx.lineTo(983,414);ctx.lineTo(933,417);ctx.closePath();ctx.fill();ctx.stroke();
   }
@@ -149,7 +158,6 @@ class BackgroundRenderer {
     ctx.beginPath();ctx.arc(650,330,106,0,7);ctx.fillStyle=PALETTE.dusk;ctx.fill();ctx.strokeStyle=PALETTE.brass;ctx.lineWidth=2;ctx.stroke();
     ctx.beginPath();ctx.arc(650,330,116,0,7);ctx.strokeStyle='rgba(244,217,160,.5)';ctx.lineWidth=1;ctx.stroke();
     for(let i=0;i<60;i++){const a=i*Math.PI/30;ctx.strokeStyle=i%5===0?PALETTE.brass:PALETTE.steel;ctx.beginPath();ctx.moveTo(650+Math.cos(a)*108,330+Math.sin(a)*108);ctx.lineTo(650+Math.cos(a)*(i%5===0?99:104),330+Math.sin(a)*(i%5===0?99:104));ctx.stroke();}
-    ctx.fillStyle=PALETTE.brass;ctx.font='9px Georgia';ctx.textAlign='center';ctx.fillText('BRINDLEMERE',650,247);ctx.textAlign='left';
     ctx.strokeStyle=PALETTE.brass;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(557,303);ctx.lineTo(744,354);ctx.moveTo(576,392);ctx.lineTo(721,264);ctx.stroke();
     ctx.fillStyle=PALETTE.ink;ctx.beginPath();ctx.arc(650,330,70,0,7);ctx.fill();
     for(const a of [0,Math.PI/2,Math.PI,Math.PI*1.5]){ctx.fillStyle=PALETTE.brass;ctx.beginPath();ctx.arc(650+Math.cos(a)*122,330+Math.sin(a)*122,3,0,7);ctx.fill();}
@@ -159,17 +167,18 @@ class BackgroundRenderer {
   }
   paintFrame(ctx,loft) {
     // Foreground trusses frame the scene, never cover the interaction marks.
-    ctx.fillStyle=PALETTE.ink;ctx.beginPath();ctx.moveTo(0,75);ctx.lineTo(1280,75);ctx.lineTo(1280,108);ctx.lineTo(40,97);ctx.lineTo(0,172);ctx.closePath();ctx.fill();
+    ctx.fillStyle=loft?PALETTE.ink:PALETTE.dusk;ctx.beginPath();ctx.moveTo(0,56);ctx.lineTo(1280,56);ctx.lineTo(1280,108);ctx.lineTo(40,97);ctx.lineTo(0,172);ctx.closePath();ctx.fill();
     ctx.beginPath();ctx.moveTo(0,72);ctx.lineTo(75,72);ctx.lineTo(190,223);ctx.lineTo(164,238);ctx.closePath();ctx.fill();
+    if(!loft){ctx.strokeStyle=PALETTE.steel;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,172);ctx.lineTo(40,97);ctx.lineTo(1280,108);ctx.moveTo(0,72);ctx.lineTo(164,238);ctx.lineTo(190,223);ctx.stroke();}
     ctx.strokeStyle=PALETTE.brass;ctx.globalAlpha=.45;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(52,98);ctx.lineTo(167,227);ctx.moveTo(70,100);ctx.lineTo(1230,110);ctx.stroke();ctx.globalAlpha=1;
     ctx.fillStyle=PALETTE.ink;ctx.fillRect(0,565,1280,17);ctx.strokeStyle=PALETTE.brass;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,565);ctx.lineTo(1280,565);ctx.stroke();
     ctx.fillStyle=PALETTE.ink;ctx.fillRect(45,489,12,91);ctx.fillRect(1210,474,14,110);ctx.strokeStyle=PALETTE.brass;ctx.globalAlpha=.45;ctx.beginPath();ctx.moveTo(57,491);ctx.lineTo(57,564);ctx.moveTo(1210,475);ctx.lineTo(1210,564);ctx.stroke();ctx.globalAlpha=1;
     // Perimeter vignetting and small flecks give the flat paths a painted surface.
-    const shade=ctx.createRadialGradient(650,333,270,650,333,715);shade.addColorStop(0,'rgba(23,26,36,0)');shade.addColorStop(1,'rgba(23,26,36,.8)');ctx.fillStyle=shade;ctx.fillRect(0,75,1280,507);
+    const shade=ctx.createRadialGradient(650,333,270,650,333,715);shade.addColorStop(0,'rgba(23,26,36,0)');shade.addColorStop(1,loft?'rgba(23,26,36,.8)':'rgba(23,26,36,.56)');ctx.fillStyle=shade;ctx.fillRect(0,75,1280,507);
     for(let i=0;i<2200;i++){ctx.fillStyle=i%2?'rgba(232,226,213,.025)':'rgba(23,26,36,.055)';ctx.fillRect(this.random()*1280,80+this.random()*490,1+this.random()*2,1);}
     ctx.fillStyle=PALETTE.brass;ctx.font='10px Georgia';ctx.letterSpacing='2px';ctx.fillText(loft?'IV · THE GEAR LOFT':'I · THE LAMP ROOM',32,548);ctx.letterSpacing='0px';
   }
-  render(ctx, sceneId, time, state = {}) {
+  render(ctx, sceneId, time, state = {}, shotMode = false) {
     const loft=sceneId==='loft',endingShot=loft&&state.endingShot,layers=this.layers[loft?'loft':'lamp'];
     ctx.drawImage(layers[0],0,0);
     ctx.save();this.windowPath(ctx,loft);ctx.clip();
@@ -179,7 +188,7 @@ class BackgroundRenderer {
     if(endingShot)this.drawEndingMechanism(ctx,time);
     else {
       ctx.drawImage(layers[3],0,0);
-      if(!loft)this.drawHeart(ctx,time,state);
+      if(!loft)this.drawHeart(ctx,time,state,shotMode);
       else if(state.lampLit){this.gear(ctx,556,130,59,16,time*.24,PALETTE.brass);this.gear(ctx,874,432,63,18,-time*.22,PALETTE.brass);}
     }
     if(!loft && state.unsealed)this.drawHatch(ctx);
@@ -190,8 +199,9 @@ class BackgroundRenderer {
     }
     ctx.drawImage(layers[4],0,0);
   }
-  drawHeart(ctx,time,state) {
-    const warm=state.oiled||state.lampLit,pulse=.5+Math.sin(time*1.7)*.5;
+  drawHeart(ctx,time,state,shotMode=false) {
+    // Photo mode holds the warm spiral at peak; the cold ember is already static.
+    const warm=state.oiled||state.lampLit,pulse=shotMode?1:.5+Math.sin(time*1.7)*.5;
     const glow=ctx.createRadialGradient(650,330,warm?12:0,650,330,warm?190:75);glow.addColorStop(0,warm?'rgba(217,143,78,.24)':'rgba(217,143,78,.35)');glow.addColorStop(1,'rgba(217,143,78,0)');ctx.fillStyle=glow;ctx.fillRect(445,125,410,410);
     ctx.save();ctx.translate(650,330);if(state.lampLit)ctx.rotate(time*.35);
     ctx.strokeStyle=warm?PALETTE.amber:PALETTE.brass;ctx.lineWidth=warm?3:2;ctx.shadowColor=PALETTE.amber;ctx.shadowBlur=warm?8+pulse*4:0;

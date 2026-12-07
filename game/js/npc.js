@@ -1,7 +1,7 @@
 // Agatha's body is clockwork; her stillness is a choice.
 class NPC {
   constructor() { this.x = 265; this.y = 440; }
-  draw(ctx, time) {
+  draw(ctx, time, choice = false, shotMode = false) {
     ctx.save(); ctx.translate(this.x, this.y);
     ctx.fillStyle=PALETTE.ink; ctx.strokeStyle=PALETTE.brass; ctx.lineWidth=1.3;
     ctx.beginPath(); ctx.moveTo(-44,-26); ctx.quadraticCurveTo(-43,-78,-25,-86); ctx.lineTo(20,-86);
@@ -18,7 +18,9 @@ class NPC {
     ctx.fillStyle=face;ctx.beginPath();ctx.arc(0,-116,23,0,7);ctx.fill();ctx.strokeStyle=PALETTE.brass;ctx.lineWidth=1.5;ctx.stroke();
     ctx.strokeStyle=PALETTE.steel;ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,-116,18,.3,4.5);ctx.stroke();
     ctx.strokeStyle=PALETTE.brass;ctx.beginPath();ctx.moveTo(-7,-102);ctx.lineTo(7,-102);ctx.moveTo(0,-139);ctx.lineTo(0,-145);ctx.stroke();
-    ctx.shadowColor=PALETTE.amber;ctx.shadowBlur=10;ctx.fillStyle=PALETTE.amber;ctx.globalAlpha=.85+Math.sin(time*1.3)*.12;
+    const pulse = choice && shotMode ? 1 : .5 + Math.sin(time * 1.3) * .5;
+    ctx.shadowColor=PALETTE.amber;ctx.shadowBlur=choice?8+pulse*4:10;ctx.fillStyle=PALETTE.amber;
+    ctx.globalAlpha=choice?1:.85+Math.sin(time*1.3)*.12;
     ctx.beginPath();ctx.arc(-7,-118,2.3,0,7);ctx.arc(7,-118,2.3,0,7);ctx.fill();
     ctx.restore();
   }

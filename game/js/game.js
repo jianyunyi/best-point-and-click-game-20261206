@@ -54,8 +54,8 @@ class Game {
   handleClick(x, y) {
     // Shot staging is a reproducible frame; debug states outside ?shot remain playable.
     if (this.shotMode) return;
-    if (this.ended && x >= 1047 && y >= 94 && x <= 1235 && y <= 133) { this.reset(); return; }
-    if (x >= 1110 && y >= 43 && y <= 77) { this.showLabels = !this.showLabels; return; }
+    if (this.ended && this.replayButtonContains(x, y)) { this.reset(); return; }
+    if (x >= 1110 && y >= 33 && y <= 55) { this.showLabels = !this.showLabels; return; }
     if (this.inventory.click(x, y)) return;
     if (this.bookOpen) { this.bookOpen = false; return; }
     if (this.deskOpen) {
@@ -117,20 +117,24 @@ class Game {
   }
   renderHeader(ctx) {
     ctx.save();
-    ctx.fillStyle = PALETTE.ink; ctx.fillRect(0, 0, 1280, 80);
-    ctx.strokeStyle = 'rgba(139,115,85,.5)'; ctx.beginPath(); ctx.moveTo(28, 79); ctx.lineTo(1252, 79); ctx.stroke();
-    ctx.translate(39, 36); ctx.strokeStyle = PALETTE.amber;
+    ctx.fillStyle = PALETTE.ink; ctx.fillRect(0, 0, 1280, 56);
+    ctx.strokeStyle = 'rgba(139,115,85,.5)'; ctx.beginPath(); ctx.moveTo(28, 55); ctx.lineTo(1252, 55); ctx.stroke();
+    ctx.translate(39, 25); ctx.strokeStyle = PALETTE.amber;
     ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(-7, 10); ctx.lineTo(-4, -7); ctx.lineTo(4, -7); ctx.lineTo(7, 10); ctx.moveTo(-8, -7); ctx.lineTo(8, -7); ctx.moveTo(0, -18); ctx.lineTo(0, -13); ctx.stroke();
-    ctx.translate(-39, -36);
-    ctx.fillStyle = PALETTE.paper; ctx.font = '27px Georgia, serif';
-    ctx.letterSpacing = '3px'; ctx.fillText('THE CLOCKWORK WIDOW', 73, 39); ctx.letterSpacing = '0px';
+    ctx.translate(-39, -25);
+    ctx.fillStyle = PALETTE.paper; ctx.font = '26px Georgia, serif';
+    ctx.letterSpacing = '3px'; ctx.fillText('THE CLOCKWORK WIDOW', 73, 29); ctx.letterSpacing = '0px';
     ctx.fillStyle = PALETTE.brass; ctx.font = '10px sans-serif'; ctx.letterSpacing = '2px';
-    ctx.fillText('BRINDLEMERE POINT  /  A LIGHTHOUSE STORY', 76, 61); ctx.letterSpacing = '0px';
-    ctx.textAlign = 'right'; ctx.fillStyle = PALETTE.paper; ctx.font = '14px Georgia, serif'; ctx.fillText(this.objective(), 1235, 28);
+    ctx.fillText('BRINDLEMERE POINT  /  A LIGHTHOUSE STORY', 76, 47); ctx.letterSpacing = '0px';
+    ctx.textAlign = 'right'; ctx.fillStyle = PALETTE.light; ctx.font = '16px Georgia, serif'; ctx.fillText(this.objective(), 1235, 25);
     ctx.font = '10px sans-serif'; ctx.fillStyle = PALETTE.brass;
-    ctx.letterSpacing = '1.3px'; ctx.fillText(this.scene.title + '   ·   CLICK TO EXPLORE', 1082, 63); ctx.letterSpacing = '0px';
-    ctx.fillStyle = this.showLabels ? PALETTE.light : PALETTE.steel; ctx.fillText(this.showLabels ? '◈  HIDE NAMES' : '◈  SHOW NAMES', 1233, 63);
+    ctx.letterSpacing = '1.3px';
+    ctx.fillText(this.scene.title + (this.shotMode ? '' : '   ·   CLICK TO EXPLORE'), this.shotMode ? 1235 : 1082, 46);
+    ctx.letterSpacing = '0px';
+    if (!this.shotMode) {
+      ctx.fillStyle = this.showLabels ? PALETTE.light : PALETTE.steel; ctx.fillText(this.showLabels ? '◈  HIDE NAMES' : '◈  SHOW NAMES', 1233, 46);
+    }
     for (let i = 0; i < 4; i++) { ctx.fillStyle = i < this.puzzles.solvedCount ? PALETTE.amber : PALETTE.cloud; ctx.fillRect(816 + i * 19, 49, 11, 3); }
     ctx.restore();
   }
@@ -168,10 +172,23 @@ class Game {
     ctx.fillStyle = PALETTE.light; ctx.font = '44px Georgia, serif'; ctx.textAlign = 'center'; ctx.fillText('The light turns again.', 640, 143);
     ctx.fillStyle = PALETTE.paper; ctx.font = '18px Georgia, serif';
     ctx.fillText(this.memory.wasKindInDialogue ? 'And someone still wants it lit.' : 'A promise kept, if not quite understood.', 640, 176);
-    ctx.fillStyle = PALETTE.ink; ctx.strokeStyle = PALETTE.brass; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.roundRect(1047, 94, 188, 39, 3); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = PALETTE.paper; ctx.font = '15px Georgia, serif'; ctx.fillText('Play again  ↻', 1141, 119);
+    const button = this.replayButtonBounds();
+    ctx.fillStyle = PALETTE.amber;
+    ctx.beginPath(); ctx.roundRect(button.x, button.y, button.w, button.h, 3); ctx.fill();
+    ctx.fillStyle = PALETTE.ink; ctx.font = 'bold 16px Georgia, serif'; ctx.textBaseline = 'middle';
+    ctx.fillText('Play again  ↻', button.x + button.w / 2, button.y + button.h / 2);
     ctx.restore();
+  }
+  replayButtonBounds() {
+    // A 19px line box with 10px vertical and 18px horizontal padding.
+    this.ctx.save(); this.ctx.font = 'bold 16px Georgia, serif';
+    const w = Math.ceil(this.ctx.measureText('Play again  ↻').width) + 36;
+    this.ctx.restore();
+    return { x: 1235 - w, y: 96, w, h: 39 };
+  }
+  replayButtonContains(x, y) {
+    const b = this.replayButtonBounds();
+    return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
   }
   render() {
     const ctx = this.ctx;

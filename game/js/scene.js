@@ -13,8 +13,8 @@ class Scene {
   }
   update(game) {}
   render(ctx, game) {
-    game.background.render(ctx, this.id, game.time, game.puzzles);
-    if (this.id === 'lamp') game.npc.draw(ctx, game.time);
+    game.background.render(ctx, this.id, game.time, game.puzzles, game.shotMode);
+    if (this.id === 'lamp') game.npc.draw(ctx, game.time, game.dialogue.open && game.dialogue.choice, game.shotMode);
     game.player.draw(ctx, game.time);
     this.hotspots.forEach(h => h.draw(ctx, game.time, game.cursor.hover === h, game.showLabels));
   }

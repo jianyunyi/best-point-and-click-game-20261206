@@ -3,8 +3,8 @@ class Cursor {
   constructor(game) { this.game = game; this.x = -100; this.y = -100; this.hover = null; }
   uiTarget() {
     const g = this.game, x = this.x, y = this.y;
-    if (g.ended && x >= 1047 && y >= 94 && x <= 1235 && y <= 133) return 'Play again';
-    if (x >= 1110 && y >= 43 && y <= 77) return g.showLabels ? 'Hide hotspot names' : 'Show hotspot names';
+    if (g.ended && g.replayButtonContains(x, y)) return 'Play again';
+    if (x >= 1110 && y >= 33 && y <= 55) return g.showLabels ? 'Hide hotspot names' : 'Show hotspot names';
     if (y >= 668) {
       const index = g.inventory.items.findIndex((id, i) => {
         const s = g.inventory.slot(i); return x >= s.x && x <= s.x + s.w && y >= s.y && y <= s.y + s.h;
